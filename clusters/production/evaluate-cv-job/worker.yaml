@@ -1,0 +1,56 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: worker
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: worker
+  template:
+    metadata:
+      labels:
+        app: worker
+    spec:
+      containers:
+        - name: worker
+          image: ghcr.io/pascariucosmin93/evaluate-cv-job-backend:latest
+          command:
+            - node
+            - dist/worker.js
+          env:
+            - name: LOG_LEVEL
+              valueFrom:
+                configMapKeyRef:
+                  name: evaluate-cv-job-config
+                  key: LOG_LEVEL
+            - name: REDIS_URL
+              valueFrom:
+                configMapKeyRef:
+                  name: evaluate-cv-job-config
+                  key: REDIS_URL
+            - name: REDIS_QUEUE_NAME
+              valueFrom:
+                configMapKeyRef:
+                  name: evaluate-cv-job-config
+                  key: REDIS_QUEUE_NAME
+            - name: REDIS_JOB_TTL_SECONDS
+              valueFrom:
+                configMapKeyRef:
+                  name: evaluate-cv-job-config
+                  key: REDIS_JOB_TTL_SECONDS
+            - name: OLLAMA_BASE_URL
+              valueFrom:
+                configMapKeyRef:
+                  name: evaluate-cv-job-config
+                  key: OLLAMA_BASE_URL
+            - name: OLLAMA_MODEL
+              valueFrom:
+                configMapKeyRef:
+                  name: evaluate-cv-job-config
+                  key: OLLAMA_MODEL
+            - name: OLLAMA_TIMEOUT_MS
+              valueFrom:
+                configMapKeyRef:
+                  name: evaluate-cv-job-config
+                  key: OLLAMA_TIMEOUT_MS

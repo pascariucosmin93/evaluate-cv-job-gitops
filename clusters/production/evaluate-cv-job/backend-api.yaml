@@ -1,0 +1,73 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: backend-api
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: backend-api
+  template:
+    metadata:
+      labels:
+        app: backend-api
+    spec:
+      containers:
+        - name: backend-api
+          image: ghcr.io/pascariucosmin93/evaluate-cv-job-backend:latest
+          ports:
+            - containerPort: 8080
+          env:
+            - name: PORT
+              valueFrom:
+                configMapKeyRef:
+                  name: evaluate-cv-job-config
+                  key: BACKEND_PORT
+            - name: CORS_ORIGIN
+              valueFrom:
+                configMapKeyRef:
+                  name: evaluate-cv-job-config
+                  key: CORS_ORIGIN
+            - name: LOG_LEVEL
+              valueFrom:
+                configMapKeyRef:
+                  name: evaluate-cv-job-config
+                  key: LOG_LEVEL
+            - name: REDIS_URL
+              valueFrom:
+                configMapKeyRef:
+                  name: evaluate-cv-job-config
+                  key: REDIS_URL
+            - name: REDIS_QUEUE_NAME
+              valueFrom:
+                configMapKeyRef:
+                  name: evaluate-cv-job-config
+                  key: REDIS_QUEUE_NAME
+            - name: REDIS_JOB_TTL_SECONDS
+              valueFrom:
+                configMapKeyRef:
+                  name: evaluate-cv-job-config
+                  key: REDIS_JOB_TTL_SECONDS
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: 8080
+            initialDelaySeconds: 10
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 8080
+            initialDelaySeconds: 20
+            periodSeconds: 20
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: backend-api
+spec:
+  selector:
+    app: backend-api
+  ports:
+    - port: 8080
+      targetPort: 8080

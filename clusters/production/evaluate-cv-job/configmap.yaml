@@ -1,0 +1,17 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: evaluate-cv-job-config
+data:
+  FRONTEND_PORT: "3000"
+  BACKEND_PORT: "8080"
+  REDIS_URL: redis://redis:6379
+  REDIS_QUEUE_NAME: cv-evaluation-jobs
+  REDIS_JOB_TTL_SECONDS: "86400"
+  LOG_LEVEL: info
+  OLLAMA_BASE_URL: http://ollama:11434
+  OLLAMA_MODEL: llama3.1:8b
+  OLLAMA_TIMEOUT_MS: "180000"
+  API_BASE_URL: http://backend-api:8080
+  CORS_ORIGIN: https://cv-job.example.com
+  INGRESS_HOST: cv-job.example.com

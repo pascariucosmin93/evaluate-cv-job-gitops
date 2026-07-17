@@ -1,0 +1,20 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: evaluate-cv-job
+  namespace: argocd
+spec:
+  project: default
+  source:
+    repoURL: git@github.com:pascariucosmin93/evaluate-cv-job-gitops.git
+    targetRevision: main
+    path: clusters/production/evaluate-cv-job
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: evaluate-cv-job
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=true
